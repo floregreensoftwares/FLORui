@@ -2588,7 +2588,7 @@ mod tests {
         assert_eq!(
             computed[&node].background_color,
             Rgba::opaque(0x11, 0x11, 0x11),
-            "v1 scope: disabled is only wired into ElementState on <button>"
+            "a <div> does not support `disabled`, so `:disabled` must not match it"
         );
     }
 

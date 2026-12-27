@@ -318,9 +318,7 @@ fn main() -> ExitCode {
                     "{}",
                     failure(&format!("target \"{target}\" is not supported yet"))
                 );
-                eprintln!(
-                    "only \"native\" is currently supported; the web target has its own separate milestone"
-                );
+                eprintln!("only \"native\" is supported; building for the web is not");
                 ExitCode::FAILURE
             } else {
                 build::run(build::Options {

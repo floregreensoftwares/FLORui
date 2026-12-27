@@ -4711,19 +4711,6 @@ fn to_grid_placement(line: &style::values::computed::GridLine) -> GridPlacement 
     }
 }
 
-/// `Display`'s own `inside()`/`outside()` split matches real CSS's
-/// two-value `display` syntax — see [`FlorDisplay`]'s own doc for why this
-/// crate conflates both into one field. `inline-block` is
-/// `DisplayOutside::Inline` + `DisplayInside::FlowRoot` (real CSS's own
-/// encoding, not a guess); every other inline-outside value maps to
-/// `Inline`, and everything else falls through to `inside()` alone.
-///
-/// Stylo blockifies `outside()` on its own for contexts real CSS also
-/// blockifies in (the root element, a flex/grid item, floats, absolute
-/// positioning — <https://drafts.csswg.org/css-display/#blockify>) — a
-/// `<span>` with no parent (a bare tree root) or a direct flex-item child
-/// genuinely computes `outside: Block` even with `display: inline`
-/// authored, the same as a real browser.
 /// Whether this element is hidden by `display: none` that an author wrote (in a
 /// stylesheet or a `style` attribute), and not by the default stylesheet, which
 /// hides what is in an inline `<svg>` from layout.
@@ -4750,6 +4737,19 @@ fn authored_display_none(values: &ComputedValues) -> bool {
     })
 }
 
+/// `Display`'s own `inside()`/`outside()` split matches real CSS's
+/// two-value `display` syntax — see [`FlorDisplay`]'s own doc for why this
+/// crate conflates both into one field. `inline-block` is
+/// `DisplayOutside::Inline` + `DisplayInside::FlowRoot` (real CSS's own
+/// encoding, not a guess); every other inline-outside value maps to
+/// `Inline`, and everything else falls through to `inside()` alone.
+///
+/// Stylo blockifies `outside()` on its own for contexts real CSS also
+/// blockifies in (the root element, a flex/grid item, floats, absolute
+/// positioning — <https://drafts.csswg.org/css-display/#blockify>) — a
+/// `<span>` with no parent (a bare tree root) or a direct flex-item child
+/// genuinely computes `outside: Block` even with `display: inline`
+/// authored, the same as a real browser.
 fn to_display(display: style::values::computed::Display) -> FlorDisplay {
     use style::values::specified::box_::{DisplayInside as I, DisplayOutside as O};
     match (display.outside(), display.inside()) {

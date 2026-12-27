@@ -260,7 +260,7 @@ engine improves.
   of 250 edits each (one row with 1, 20 and 100 KB of rules, in place and atomic, and 1,000 rows with
   20 KB in place), each on two builds: `current/`, the reload before the change that skips a
   reload whose text is already installed (the window reloaded twice per save), and `deduplicated/`,
-  the reload with it, which is what `grow/main` has now. The binaries were built from the tool in this change before it was committed. No edit
+  the reload with it, which is what `grow/main` has now. The binaries came from an uncommitted state of the tool. No edit
   of the 1,506 on either build showed a color that was neither the old nor the new one, and none went to
   another color again after showing the new one; no reload failed, in place or atomic (where the
   first event is a `Remove`). Together with the four earlier 60-edit runs that is one intermediate
