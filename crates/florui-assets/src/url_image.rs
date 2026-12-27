@@ -46,15 +46,16 @@ pub struct Loaded {
     pub intrinsic: (f32, f32),
     /// What the image itself says of its size, which `intrinsic` fills in.
     pub natural: Natural,
-    /// Which version of an address this is: 0 for a file or a `data:` URL (whose identity is
-    /// its stamp), and for a network address one that changes when the picture is replaced.
+    /// Which version of an address this is: 0 for a file or a `data:` URL (whose identity comes
+    /// from the file's stamp, or is the URL itself), and for a network address one that changes
+    /// when the picture is replaced.
     /// Keys of things made from the picture should come from [`identity_of`], which reads it,
     /// and not from [`identity`] after the load, which can already describe a newer picture.
     pub version: u64,
 }
 
-/// What identifies the bytes behind a path: when and how big. A `data:` URL
-/// is its own identity.
+/// What identifies the bytes behind a path: when and how big. A `data:` URL carries its
+/// bytes, so there is nothing to stamp.
 #[derive(Clone, PartialEq, Eq, Debug)]
 enum Stamp {
     Data,
@@ -89,7 +90,10 @@ pub fn identity(url: &str) -> String {
         return crate::remote_image::identity(&remote_address(url));
     }
     match stamp(url) {
-        Stamp::Data => format!("data:{}", url.len()),
+        // The whole text, which holds the bytes: anything shorter, such as the length, which
+        // two icons that differ by a color share, lets the drawing kept for one picture be
+        // shown for another.
+        Stamp::Data => url.to_owned(),
         Stamp::Missing => format!("missing:{url}"),
         Stamp::File(modified, length) => format!("{url}@{modified:?}/{length}"),
     }
@@ -503,6 +507,14 @@ mod tests {
             "data:image/png;base64,{}",
             base64::engine::general_purpose::STANDARD.encode(bytes)
         )
+    }
+
+    #[test]
+    fn data_urls_that_differ_have_identities_that_differ() {
+        let (red, blue) = (svg_url("fill='#ff0000'"), svg_url("fill='#0000ff'"));
+        assert_eq!(red.len(), blue.len());
+        assert_ne!(identity(&red), identity(&blue));
+        assert_eq!(identity(&red), identity(&red.clone()));
     }
 
     fn svg_url(attributes: &str) -> String {
