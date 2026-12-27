@@ -237,6 +237,25 @@ mod tests {
     }
 
     #[test]
+    fn urls_of_the_same_length_have_tiles_of_their_own() {
+        let square = |color: &str| {
+            format!(
+                "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'><rect width='10' height='10' fill='{color}'/></svg>"
+            )
+        };
+        let (red, blue) = (square("#ff0000"), square("#0000ff"));
+        assert_eq!(red.len(), blue.len());
+        let pixel = |url: &str| {
+            let loaded = load(url).expect("an SVG");
+            let tile = tile(url, &loaded, 6, 5).expect("a tile");
+            let pixel = tile.pixel(0, 0).expect("a pixel");
+            (pixel.red(), pixel.blue())
+        };
+        assert_eq!(pixel(&red), (255, 0));
+        assert_eq!(pixel(&blue), (0, 255), "not the red picture's tile");
+    }
+
+    #[test]
     fn an_empty_or_absurd_tile_is_none() {
         let loaded = load(&base64_url(&png(2, 2, [0, 0, 0, 255]))).expect("a PNG");
         assert!(draw_tile(&loaded, 0, 5).is_none());
