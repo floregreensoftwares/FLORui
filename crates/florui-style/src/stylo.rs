@@ -198,13 +198,10 @@ fn node_state_of(arena: &Arena, state: &InteractionState, id: NodeId) -> Element
     }
     // Markup state, not runtime interaction state like hover/
     // focus above -- read straight from `arena` rather than
-    // threaded through `InteractionState`. Tag-gated to match
-    // `florui_platform::focus::is_focusable`:
-    // `disabled` has no wired behavior outside these tags, and
-    // leaving `state` untouched for every other tag means neither
-    // :disabled nor :enabled ever matches there either -- the same
-    // as real HTML, where both pseudo-classes only apply to form
-    // controls.
+    // threaded through `InteractionState`. Gated to these tags: on any
+    // other, `state` is left untouched, so neither :disabled nor
+    // :enabled matches. Real HTML matches them on `<option>` and
+    // `<optgroup>` too, which are not in this list.
     if matches!(
         arena.tag(id),
         "button" | "select" | "textarea" | "fieldset" | "input"

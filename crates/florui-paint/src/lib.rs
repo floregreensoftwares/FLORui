@@ -9207,10 +9207,9 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 
-    /// Real block layout has no absolute positioning yet, so it can never
-    /// actually produce overlapping siblings — but the painter's contract
-    /// (later source order wins an overlap) should hold for whatever
-    /// layout it's handed, including a synthetic one. This is also the
+    /// The boxes are placed by hand so that the two siblings cover each other
+    /// exactly: the painter's contract (later source order wins an overlap)
+    /// should hold for whatever layout it's handed. This is also the
     /// case the old area-sorted approach got wrong: two equal-area,
     /// fully-overlapping siblings tie on area, so which one ends up on top
     /// depended on `HashMap` iteration order — unspecified, and observed

@@ -49,8 +49,8 @@ pub struct InspectorNode {
     /// to its padding box — see
     /// `florui_style::ComputedStyle::overflow_clips`'s own doc.
     pub overflow_clips: bool,
-    /// `None` when nothing laid this node out (e.g. a plain `display:
-    /// inline` child has no box of its own yet) — not fabricated as zero.
+    /// `None` when nothing laid this node out (e.g. a shape inside an inline
+    /// `<svg>`, which is drawn and not laid out) — not fabricated as zero.
     pub content: Option<ContentBox>,
     pub padding: Edges<f32>,
     pub border: Edges<f32>,
