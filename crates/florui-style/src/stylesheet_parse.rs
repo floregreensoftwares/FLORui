@@ -407,6 +407,90 @@ mod tests {
         assert!(parse_stylesheet(".a { color: #fff;").is_ok());
     }
 
+    /// A scoped element carries only the suffixed class, so a class name the
+    /// rewrite misses is one its rule cannot match.
+    #[test]
+    fn scoped_rules_match_through_at_rules_and_selector_functions() {
+        use florui::StyleScope;
+
+        let scope = StyleScope::new("pkg:card.rs:./card.css");
+        let sources = [StylesheetSource {
+            id: "pkg:card.rs:./card.css",
+            source_path: "./card.css",
+            css: "@media (min-width: 1px) { .media { background-color: #ff0000; } } \
+                  .not { background-color: #ff0000; } .not:not(.flag) { background-color: #0000ff; } \
+                  .is:is(.flag) { background-color: #ff0000; } \
+                  .has:has(.flag) { background-color: #ff0000; }",
+            scope: Some(scope),
+        }];
+        let rules = compile_sources(&sources).unwrap();
+
+        let class = |names: &str| florui::apply_scope_to_class_attr(names, scope);
+        let (media, not, is) = (class("media"), class("not flag"), class("is flag"));
+        let (has, flag) = (class("has"), class("flag"));
+        let tree: florui::Element = florui::prelude::view! {
+            <div>
+                <div class={media}></div>
+                <div class={not}></div>
+                <div class={is}></div>
+                <div class={has}><span class={flag}></span></div>
+            </div>
+        };
+        let arena = crate::tree::Arena::build(&tree);
+        let computed = crate::cascade::compute(
+            &arena,
+            &rules,
+            &crate::interaction::InteractionState::new(),
+            crate::cascade::Viewport::default(),
+            &mut crate::AnimationTimeline::default(),
+        );
+        let root = arena.roots()[0];
+        let red = crate::Rgba::opaque(0xff, 0, 0);
+        for (child, what) in arena
+            .children(root)
+            .iter()
+            .zip(["@media", ":not", ":is", ":has"])
+        {
+            assert_eq!(computed[child].background_color, red, "{what}");
+        }
+    }
+
+    #[test]
+    fn scoped_nested_rules_match() {
+        use florui::StyleScope;
+
+        let scope = StyleScope::new("pkg:card.rs:./card.css");
+        let sources = [StylesheetSource {
+            id: "pkg:card.rs:./card.css",
+            source_path: "./card.css",
+            css: ".card { .plain { background-color: #ff0000; } \
+                  & .named { background-color: #ff0000; } }",
+            scope: Some(scope),
+        }];
+        let rules = compile_sources(&sources).unwrap();
+
+        let class = |names: &str| florui::apply_scope_to_class_attr(names, scope);
+        let (card, plain, named) = (class("card"), class("plain"), class("named"));
+        let tree: florui::Element = florui::prelude::view! {
+            <div class={card}>
+                <div class={plain}></div>
+                <div class={named}></div>
+            </div>
+        };
+        let arena = crate::tree::Arena::build(&tree);
+        let computed = crate::cascade::compute(
+            &arena,
+            &rules,
+            &crate::interaction::InteractionState::new(),
+            crate::cascade::Viewport::default(),
+            &mut crate::AnimationTimeline::default(),
+        );
+        let red = crate::Rgba::opaque(0xff, 0, 0);
+        for child in arena.children(arena.roots()[0]) {
+            assert_eq!(computed[child].background_color, red);
+        }
+    }
+
     /// Two components using the same local class name (`.box`) must not
     /// collide — proven end to end here through the real Stylo cascade,
     /// not just the text-rewrite unit tests in `scope_adapter`.

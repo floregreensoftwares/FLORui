@@ -88,6 +88,11 @@ pub fn stylesheet(input: TokenStream) -> TokenStream {
 /// `scope={SCOPE}` directive in the same module are both suffixed
 /// with the same deterministic scope, so a local class name never collides
 /// with the same name declared by another `stylesheet_scoped!` elsewhere.
+/// A class written in a scoped sheet matches only elements that carry the scope,
+/// wherever it stands in a selector, also in a block, in a nested rule or inside
+/// `:is()`, `:not()`, `:where()` or `:has()`. To reach other elements, such as
+/// those of a child component, write `:global(.name)`.
+///
 /// Global declarations via [`stylesheet!`] are unaffected — scoping is
 /// strictly opt-in, per-declaration.
 ///
