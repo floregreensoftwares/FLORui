@@ -6,9 +6,9 @@
 //! font-size/margin scale, `p`'s margin, block display) matches a real
 //! browser, not just that its CSS numbers look plausible.
 //!
-//! `#[ignore]`d because no Chromium revision is pinned/vendored for CI in
-//! this slice (see `driver.rs`'s `ChromiumOptions::executable` docs). Run
-//! locally with an explicit binary:
+//! `#[ignore]`d because it needs a Chromium binary, which `cargo test` does not
+//! download. `scripts/fetch-chromium.ps1` fetches the pinned build. Run it
+//! with an explicit binary:
 //!
 //! ```sh
 //! FLORUI_CHROMIUM_TEST="C:/Program Files/Google/Chrome/Application/chrome.exe" \

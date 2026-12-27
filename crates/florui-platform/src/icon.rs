@@ -50,8 +50,8 @@ use florui_style::{Arena, FocusPath};
 use taffy::geometry::Size;
 
 /// `<select>`'s own built-in dropdown chevron — see
-/// [`IconRegistry::sync_controls`]'s own doc. Always down-pointing; no
-/// open/closed rotation in this delivery, a documented simplification.
+/// [`IconRegistry::sync_controls`]'s own doc. Always down-pointing: it does
+/// not rotate with the list open.
 const SELECT_CHEVRON_SVG: &[u8] = include_bytes!("../assets/select-chevron.svg");
 /// A checked checkbox's own built-in check mark — see
 /// [`IconRegistry::sync_controls`]'s own doc.

@@ -211,8 +211,8 @@ pub(crate) struct MonitorRect {
 
 /// A saved rect needs at least this many physical pixels of overlap on
 /// each axis with a connected monitor to count as "still reachable" -- a
-/// token one-pixel touch at an edge doesn't; this is "revalidate against
-/// currently connected monitors," not "any pixel in common."
+/// token one-pixel touch at an edge doesn't, so any pixel in common is not
+/// enough.
 const MIN_OVERLAP_PIXELS: i64 = 32;
 
 /// Finds a connected monitor whose bounds meaningfully overlap the
@@ -253,9 +253,9 @@ pub(crate) fn clamp_to_min(size: (f64, f64), min_size: Option<(f64, f64)>) -> (f
 }
 
 /// Reads `window`'s current live geometry and writes it unconditionally --
-/// used for the close-time flush, and (once debouncing lands) a debounced
-/// periodic save. Does nothing if the window's current monitor can't be
-/// determined (a transient state not worth saving against) or if
+/// used for the close-time flush and the debounced save. Does nothing if the
+/// window's current monitor can't be determined (a transient state not worth
+/// saving against) or if
 /// `LOCALAPPDATA` itself is unavailable -- both silent, matching
 /// [`load_or_default`]'s own "unavailable is not a diagnostic" treatment,
 /// since neither is a corruption.

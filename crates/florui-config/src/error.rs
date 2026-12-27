@@ -10,9 +10,8 @@
 //!    lets `florui doctor` report a real pass/fail per check instead of
 //!    `unknown` for everything after the first problem.
 //! 3. [`Diagnostic`]: resolution still succeeds; a non-fatal fact worth
-//!    surfacing (this slice: a referenced icon asset file that doesn't
-//!    exist on disk — nothing consumes it yet, so it's a filesystem fact,
-//!    not a schema-validity one).
+//!    surfacing, such as a referenced icon asset file that doesn't exist on
+//!    disk: a filesystem fact, not a schema-validity one.
 
 use crate::location::SourceLocation;
 use std::fmt;

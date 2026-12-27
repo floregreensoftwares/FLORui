@@ -27,8 +27,7 @@
 //! children always breaks across lines, one nesting level per level of
 //! depth; an opening tag whose attributes would overflow 100 columns
 //! breaks to one attribute per line. This mirrors `rustfmt`'s own
-//! default `max_width`/4-space indent, matching "indentation follows the
-//! effective Rust configuration."
+//! default `max_width`/4-space indent.
 //!
 //! # Comment safety: skip, never guess
 //!
@@ -46,13 +45,12 @@
 //! correctness risk, which is the tradeoff this crate takes on the side
 //! of never losing a comment.
 //!
-//! # What's genuinely not implemented yet
+//! # Not covered
 //!
-//! Explicit format-skip regions, CRLF-specific handling, and the full
-//! acceptance-fixture matrix (raw strings, lifetimes, generics inside
+//! Explicit format-skip regions, CRLF-specific handling, and systematic
+//! coverage of harder grammar (raw strings, lifetimes, generics inside
 //! `{expr}` bodies interacting with the width-fitting heuristic, and so
-//! on) are open — this is a real, working first version, not a claim of
-//! complete grammar coverage.
+//! on) are not covered.
 
 use std::ops::Range;
 use std::path::Path;

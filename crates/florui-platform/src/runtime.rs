@@ -1817,7 +1817,7 @@ mod tests {
         assert_eq!(status_text(status, &runtime), "ready:42");
     }
 
-    /// The concrete, automatable half of "CSS reload preserves state": a
+    /// The concrete, automatable half of keeping state across a CSS reload: a
     /// real winit file watcher and event loop are only exercisable
     /// manually, but the actual mechanism — swapping `rules` without
     /// touching `scope` — needs no window at all to prove.
@@ -2168,8 +2168,8 @@ mod tests {
 
     #[test]
     fn dispatch_click_ignores_disabled_on_a_non_button_element() {
-        // v1 scope: disabled has no wired behavior outside <button> --
-        // see focus::is_focusable's own doc.
+        // `disabled` only means something on form controls -- see
+        // `focus::is_focusable`.
         let clicked = Rc::new(Cell::new(false));
         let clicked_in_handler = Rc::clone(&clicked);
         let runtime = UiRuntime::with_rules(
@@ -2346,10 +2346,9 @@ mod tests {
         );
     }
 
-    /// the loading contract's own acceptance requirement: "an externally
-    /// completed future reveals content without a manual update, click,
-    /// or resize." Same shape as the resource-only version above, with a
-    /// `loading_boundary` deciding between a fallback and the real
+    /// An externally completed future reveals content without a manual
+    /// update, click, or resize. Same shape as the resource-only version
+    /// above, with a `loading_boundary` deciding between a fallback and the real
     /// content instead of a component branching on `Resource` itself.
     #[test]
     fn a_loading_boundary_reveals_content_on_a_real_background_completion() {

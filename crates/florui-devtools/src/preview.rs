@@ -10,8 +10,8 @@
 //! but that is a devtools-only concern — see [`crate::inspector`]).
 //!
 //! `App` owning the `winit::event_loop::EventLoop` here is this crate acting
-//! as a desktop host, not a core-engine requirement: a future core engine
-//! crate must stay usable under a different host that owns its own loop.
+//! as a desktop host, not a core-engine requirement: the core crates must stay
+//! usable under a different host that owns its own loop.
 
 use std::num::NonZeroU32;
 use std::path::{Path, PathBuf};
@@ -405,8 +405,8 @@ impl ApplicationHandler<UserEvent> for App {
     ) {
         if self.inspector.as_ref().map(Inspector::window_id) == Some(window_id) {
             if let Some(inspector) = &mut self.inspector {
-                // Return value unused: this stage has nothing else in the
-                // inspector window to route unconsumed events to.
+                // Return value unused: the inspector window has nothing else to
+                // route unconsumed events to.
                 let _ = inspector.handle_window_event(&event);
             }
             match event {

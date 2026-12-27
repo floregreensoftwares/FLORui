@@ -8,9 +8,9 @@ use crate::routable::Routable;
 /// Mounts `render(current)` in a scope keyed on `current.format()` --
 /// [`florui_reactive::use_child_scope_keyed`] disposes the previous
 /// scope (every signal, effect, and nested outlet it owns) the instant
-/// the key changes, which is exactly "leaving a route disposes it by
-/// default": there is no separate imperative unmount step, only calling
-/// this again with a different `current` value.
+/// the key changes, so leaving a route disposes it by default: there is no
+/// separate imperative unmount step, only calling this again with a
+/// different `current` value.
 ///
 /// Reusable at any nesting depth for any [`Routable`] type -- a route
 /// enum variant holding its own sub-route enum calls this again, from

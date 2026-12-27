@@ -59,10 +59,9 @@
 //! resumed rendering correctly afterward, no repeated
 //! `"could not present the frame"` errors). Painted content itself was
 //! opaque throughout that run (the example's own `canvas_color`); the
-//! presentation layer's real alpha capability is proven, but no example
-//! has yet passed a non-opaque `canvas_color` through `DesktopHost` to
-//! confirm an actually see-through *application* window end to end — the
-//! next real thing to verify, not yet done.
+//! presentation layer's real alpha capability is proven, but this run did not
+//! cover a see-through *application* window. The `weather_widget` example
+//! passes a transparent `canvas_color` through `DesktopHost`.
 //!
 //! [`GpuPresenter::present`] reconfigures and retries once on a real
 //! `Outdated` surface (confirmed live: resizing the window down to

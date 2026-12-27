@@ -1,18 +1,14 @@
 //! [`use_attachment`]: associates reusable, typed setup/cleanup behavior
 //! with whatever capability handle this call site owns, without inserting
-//! a wrapper. This crate has no notion of a mounted
-//! native element yet (refs and layout snapshots arrive in a later
-//! stage), so `handle` is whatever typed capability the caller already
-//! has; the first real capability (a size observer) plugs into this same
-//! lifecycle once that exists, rather than needing a new one.
+//! a wrapper. This crate knows nothing about mounted native elements, so
+//! `handle` is whatever typed capability the caller already has, such as a
+//! size observer's registry.
 //!
-//! Not addressed here (tracked gaps, not oversights): coalescing
-//! duplicate geometry notifications, diagnosing observer feedback loops,
-//! and arbitrating exclusive capabilities like pointer capture all need a
-//! real capability to arbitrate over — none exists yet. A setup that
-//! kicks off async work and later tries to touch a disposed capability
-//! isn't guarded against generically here; a real capability's own handle
-//! should carry that guard when one exists.
+//! Not handled here: coalescing duplicate geometry notifications, diagnosing
+//! observer feedback loops, and arbitrating exclusive capabilities like
+//! pointer capture, which all depend on the capability itself. Nor is there a
+//! generic guard for a setup that starts async work and later touches a
+//! disposed capability; the capability's own handle should carry it.
 
 use std::any::Any;
 

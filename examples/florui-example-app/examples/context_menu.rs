@@ -3,11 +3,10 @@
 //! that gets the outcome (the blocking `show_context_menu` exists on Windows
 //! only).
 //!
-//! florui's own component event system has no right-click-specific event
-//! yet — `DesktopHost` only ever dispatches `MouseButton::Left` into the
-//! component tree, so `WindowControls::show_context_menu_with` (which works
-//! from any UI-thread call, regardless of trigger) is demonstrated here
-//! from an ordinary button instead.
+//! Florui's component events have no right-click handler: the host uses a
+//! right press only to open the system menu on a custom title bar. So
+//! `WindowControls::show_context_menu_with` (which works from any UI-thread
+//! call, regardless of trigger) is demonstrated here from an ordinary button.
 //!
 //! `cargo run --example context_menu -p florui-example-app`
 

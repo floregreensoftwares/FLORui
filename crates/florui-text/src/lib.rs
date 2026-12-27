@@ -31,11 +31,11 @@
 //! effect on the very next call, since nothing here caches a shaped or
 //! measured result across calls to go stale.
 //!
-//! Not addressed here: min-content sizing (the width of the single
-//! longest unbreakable word) — [`Font::measure_wrapped`] wraps at an
-//! explicit width or not at all, so a caller with only a min-content
-//! constraint (no definite width anywhere) still gets unwrapped
-//! measurement, which overstates how narrow the text could actually go.
+//! There is no separate min-content query: [`Font::measure_wrapped`] wraps at
+//! an explicit width or not at all, so a caller that needs the width of the
+//! longest unbreakable word wraps at zero width, which breaks at every chance.
+//! That caller sets `overflow-wrap: normal` first, because `break-word` would
+//! break inside a word too.
 
 use rustc_hash::FxHashMap;
 use std::sync::Arc;

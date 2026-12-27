@@ -4,11 +4,10 @@
 //! read itself, only decides which of two subtrees to mount based on
 //! state those reads already expose.
 //!
-//! Not addressed here (tracked gaps, not oversights): marking the pending
-//! region busy for assistive technology and restoring focus predictably
-//! on fallback replacement both need the accessibility/focus systems a
-//! later stage builds; optional minimum-display-time policies need a
-//! shared controllable clock this crate doesn't have yet.
+//! Not handled here: marking the pending region busy for assistive
+//! technology, restoring focus predictably when the fallback is replaced
+//! (this crate has no access to accessibility or focus), and a minimum
+//! display time, which would need a shared controllable clock.
 
 use crate::resource::{Resource, ResourceHandle};
 use crate::{use_child_scope_keyed, use_signal};

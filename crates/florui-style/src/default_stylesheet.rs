@@ -1,7 +1,5 @@
-//! The framework's own default element stylesheet, the first step of the
-//! cascade ordering ("Apply the framework's default element
-//! stylesheet at its documented default-style precedence"), which nothing
-//! previously registered. Parsed once, as real CSS through the same
+//! The framework's own default element stylesheet, applied first in the
+//! cascade at user-agent precedence. Parsed once, as real CSS through the same
 //! [`crate::stylesheet_parse`] path an application's own stylesheets go
 //! through (so it's checked by the same parser, not hand-built `Rule`s),
 //! and always appended to the `Stylist` under `Origin::UserAgent` —
@@ -19,16 +17,14 @@
 //! resolve to [`crate::cascade::Display::Inline`]/`InlineBlock` (added
 //! alongside `florui-layout`'s own real inline formatting context), and
 //! genuinely flow inline rather than stacking as blocks — see
-//! `florui_layout`'s own module doc for that algorithm's exact, honest
-//! bound (one level of mixed inline content; a plain `Inline` child, e.g.
-//! a bare `<span>`, doesn't get its own box yet, only `InlineBlock`).
+//! `florui_layout`'s own module doc for that algorithm.
 //!
 //! `button`'s `1px solid #767676` border approximates Chromium's actual
 //! default control border color (a `ButtonBorder`/`buttonborder` system
 //! color, not invented) the same way the embedded sans-serif font
 //! approximates Arial — a real, fixed value rather than querying the OS's
-//! own theme, which this crate has no mechanism for. Default padding isn't
-//! added here yet — tracked separately, not attempted in this slice.
+//! own theme, which this crate has no mechanism for. `button` gets no default
+//! padding, unlike Chromium's.
 //!
 //! `input`'s own rule is checked directly against a real Chromium
 //! (`getComputedStyle` on an injected `<input>`/`<button>`, not assumed):
@@ -100,14 +96,10 @@
 //! real CSS, not an oversight: a real, unstyled `<img>` is inline-level
 //! (it flows inside a line of text). Leaving `display` unset here instead
 //! computes to CSS's own generic initial value, `inline` — and
-//! `florui_layout`'s inline-formatting-context algorithm (see its own
-//! module doc) only understands plain text and `InlineBlock` children so
-//! far, not a replaced element's own intrinsic content; an `<img>` swept
-//! into that path silently got no box of its own at all — a real,
-//! observed regression (a single `<img>` inside an otherwise-empty
-//! container), not a hypothetical one. `display: block` sidesteps that
-//! entirely until inline flow for a replaced element is its own,
-//! separate follow-up. `icon` (a themable SVG icon, see
+//! an `<img>` that computed to `inline` was laid out as inline content and
+//! got no box of its own at all (seen with a single `<img>` inside an
+//! otherwise empty container), because that path does not size a replaced
+//! element. `display: block` avoids it. `icon` (a themable SVG icon, see
 //! `florui-platform::icon`'s own doc) is the exact same kind of replaced
 //! element, so it needs the identical rule for the identical reason.
 

@@ -7,8 +7,8 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 /// Which native/build target `resolve()` should check assets against —
-/// asset-existence checks are target-scoped ("resolve assets... for the
-/// selected target"), unlike schema validation, which always runs in full
+/// asset-existence checks are scoped to the selected target, unlike schema
+/// validation, which always runs in full
 /// regardless of target. `None` (schema-only mode) skips asset checks
 /// entirely.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -88,9 +88,8 @@ pub struct LocalesConfig {
 impl LocalesConfig {
     /// Case-insensitive exact match against a declared locale tag -- not
     /// a language-only ("pt" matching a declared "pt-BR") or CLDR-style
-    /// fallback; the contract this crate implements is deliberately just
-    /// "requested, else default_locale, else the base identity," per
-    /// the locale fallback contract.
+    /// fallback; it is deliberately just the requested tag, else
+    /// `default_locale`, else the base identity.
     fn find(&self, tag: &str) -> Option<&LocaleConfig> {
         self.locales
             .iter()

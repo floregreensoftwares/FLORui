@@ -88,8 +88,7 @@ impl From<ModuleGraphError> for CollectError {
 }
 
 /// Every file visited while collecting, so a caller can tell Cargo to
-/// rerun the build script when any of them changes — "track Rust
-/// declarations, CSS ... as build inputs."
+/// rerun the build script when any of them changes.
 #[derive(Debug, Default)]
 pub struct CollectResult {
     pub stylesheets: Vec<CollectedStylesheet>,

@@ -1,7 +1,6 @@
-//! The built-in `<select>` chevron and checked-checkbox check mark --
-//! neither had any visual indicator at all before this delivery (a real
-//! gap, not a placeholder to migrate). Both reuse the same themable-SVG
-//! pipeline `<icon>` uses: their color follows the control's own
+//! The built-in `<select>` chevron and checked-checkbox check mark. Both
+//! reuse the same themable-SVG pipeline `<icon>` uses: their color follows
+//! the control's own
 //! resolved `color` (`currentColor`, same mechanism), and
 //! `--florui-appearance: none` removes the built-in decoration entirely
 //! (a real custom property, since real CSS's `appearance` isn't

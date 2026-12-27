@@ -35,10 +35,8 @@
     border-color: #4c8bf5;
 }
 
-/* A fixed, generously sized backdrop -- this foundation slice has no
-   viewport-fill mechanism yet (no percentage/vh CSS units), so it
-   approximates full coverage rather than tracking the real window
-   size exactly; real anchor/viewport-fill behavior is later work. A
+/* A fixed, generously sized backdrop: it approximates full coverage rather
+   than tracking the real window size. A
    real translucent fill (not a simulated dim) -- the overlay paints
    after the document into the same buffer, so this blends with
    whatever's already there. */

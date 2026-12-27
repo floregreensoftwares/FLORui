@@ -64,10 +64,9 @@ fn load_config_resolved_icon() -> Option<RawIcon> {
 /// a `WindowPersistence` for `key` -- `None` (no persistence, logged
 /// nowhere further; a missing identifier is an ordinary, expected
 /// configuration choice, not a failure) otherwise. Both windows here share
-/// one `enabled` flag from config but get their own distinct `key`,
-/// exactly the "independent state for multiple windows" the config schema
-/// itself doesn't have a multi-window shape for -- that's this call site's
-/// own decision, not something `florui-config` resolves for it.
+/// one `enabled` flag from config but get their own distinct `key`, and so
+/// independent state: the config schema has no multi-window shape, so that is
+/// this call site's own decision, not something `florui-config` resolves.
 fn resolve_window_persistence(key: &str) -> Option<WindowPersistence> {
     let manifest_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let facts = florui_config::resolve_cargo_project(&manifest_dir, None)

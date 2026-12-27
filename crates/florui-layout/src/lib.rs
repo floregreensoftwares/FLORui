@@ -4,12 +4,10 @@
 //!
 //! # Scope
 //!
-//! Block and flex layout — a node's own `display` selects which algorithm
+//! Block, flex and grid layout — a node's own `display` selects which algorithm
 //! lays out *its children*; a node's own box within its *parent* additionally
 //! depends on `flex-grow`/`flex-shrink`/`flex-basis`/`align-self` when that
-//! parent is a flex container, regardless of the node's own `display`. Grid
-//! is not implemented yet, even though Taffy itself already supports it —
-//! `florui-style` has no `grid-*` properties to translate from.
+//! parent is a flex container, regardless of the node's own `display`.
 //!
 //! `width`/`height` follow `box-sizing`: content-box by default, which is real
 //! CSS's actual default and padding adding to a declared size (Taffy's own
@@ -624,9 +622,9 @@ fn to_inline_items(context: &InlineContext) -> Vec<florui_text::InlineItem<'_>> 
         .collect()
 }
 
-/// A Taffy leaf's own context: either plain single-style text (unchanged
-/// from before this slice), or a real inline formatting context — mixed
-/// text and inline-level element children, laid out as wrapped lines via
+/// A Taffy leaf's own context: either plain single-style text, or an
+/// inline formatting context — mixed text and inline-level element
+/// children, laid out as wrapped lines via
 /// [`florui_text::Font::shape_inline`] rather than Taffy's own block
 /// algorithm, which has no inline display mode at all (see this module's
 /// own top-level doc).
@@ -677,13 +675,11 @@ fn textarea_intrinsic_size(
 /// same way [`TextContext`] pre-resolves font/text state — `measure_leaf`
 /// itself never looks anything back up in `styles`.
 ///
-/// `intrinsic_size` is `None` for the entire lifetime of one
-/// `compute_layout` call in this delivery: there is no channel yet from
-/// an async-loaded image's real dimensions into this crate (that's
-/// `florui-platform`'s follow-on work, patching a resolved width/height
-/// into `ComputedStyle` the same way [`compute_layout_with_content_extents`]'s
-/// own doc already describes for `<select>`'s auto-width). `None` is not
-/// a placeholder/approximation, though: it is real CSS's own "no
+/// This crate is given no decoded image size, so `intrinsic_size` is `None`
+/// during [`compute_layout`]; `florui-platform` fixes up the box of an `<img>`
+/// or `<icon>` afterwards, once it knows the size, with
+/// [`resolve_replaced_size`]. `None` is not a
+/// placeholder or approximation: it is real CSS's own "no
 /// intrinsic size yet" case (an image that hasn't finished loading, or
 /// never will) with its own well-defined sizing behavior — see
 /// [`resolve_replaced_size`]'s own doc.
@@ -1084,9 +1080,8 @@ fn inline_subtree_is_inline(arena: &Tree, styles: &StyleMap, node: NodeId) -> bo
 /// An inline-block child's own intrinsic *border-box* size: its own
 /// explicit `width`/`height` where set, falling back to its own unwrapped
 /// text measurement — a bounded shrink-to-fit (real CSS's actual
-/// shrink-to-fit algorithm also considers the line's own remaining space;
-/// this crate does not yet, the same kind of documented bound as
-/// [`needs_inline_layout`]'s own one-level restriction) — plus the
+/// shrink-to-fit algorithm also considers the line's own remaining space,
+/// which this one does not) — plus the
 /// child's own padding and border, since both `width`/`height` are
 /// content-box (this crate's own top-level scope doc) and this function's
 /// result becomes the child's *whole* [`BoxLayout`] directly (line
@@ -3262,16 +3257,15 @@ fn compute_with_style_in(
 /// falls back to this for an axis that neither the node's own style nor
 /// its parent's known dimensions already settled.
 ///
-/// Wraps when a width is actually known: either the node's own explicit
-/// style already resolved one (`known_dimensions.width`, e.g. a `width:
-/// 200px` on this very leaf), or the space it's being measured within is
-/// definite (`available_space.width`, e.g. a flex/block container with its
-/// own resolved width). Neither being true means this measurement is for
-/// an intrinsic/max-content size (nothing yet constrains this axis), where
-/// real CSS's own behavior is also unwrapped — there is nothing to wrap
-/// against. A genuine min-content query (the width of the single longest
-/// unbreakable word) isn't distinguished from that case yet; see
-/// `florui_text`'s own module docs for that tracked gap.
+/// Wraps when a width is known: either the node's own explicit style
+/// already resolved one (`known_dimensions.width`, e.g. a `width: 200px`
+/// on this very leaf), or the space it is measured within is definite
+/// (`available_space.width`, e.g. a flex or block container with its own
+/// resolved width). A min-content query wraps at zero width,
+/// which breaks at every chance and so gives the longest unbreakable word
+/// (`overflow-wrap: break-word` counts as `normal` for that query, or words
+/// would break too).
+/// A max-content query with no known width does not wrap, as in real CSS.
 fn measure_leaf(
     font: &mut florui_text::Font,
     shaping_cache: &mut LeafScratch,
@@ -5120,7 +5114,7 @@ fn flex_main_axis_causes(
 /// This node's own natural (unwrapped) width: its explicit `flex-basis`
 /// or `width` if it has one, or a text leaf's measured width. `0.0` (not
 /// computed) for anything else, e.g. an element with its own element
-/// children — a bounded first cut, not a full intrinsic-size algorithm.
+/// children: this is not a full intrinsic-size algorithm.
 fn natural_width(
     font: &mut florui_text::Font,
     arena: &Arena,
@@ -10163,12 +10157,9 @@ mod tests {
         // default stylesheet, not a hand-rolled special case) — a `<div>`
         // whose only content is one inline element establishes a real
         // inline formatting context for it, the same as a real browser,
-        // rather than giving `span` its own standalone block box the way
-        // this crate did before real inline layout existed. A plain
-        // `Inline` child doesn't get its own `BoxLayout` in this slice
-        // (see this module's own top-level doc for the bound) — its text
-        // instead sizes its container's one inline-formatting-context box,
-        // which is what this test now checks instead of `span`'s own.
+        // rather than giving `span` its own standalone block box. The text
+        // sizes the container's one inline-formatting-context box, which is
+        // what this test checks, rather than the `span`'s own box.
         let tree: Element = view! {
             <div>
                 <span>{"Hi"}</span>
@@ -11340,15 +11331,8 @@ mod tests {
 
         /// A gated `width` declaration only takes effect once the query
         /// matches — proving the final layout pass, not just the final
-        /// *styles*, reflects the matched declarations, using an explicit
-        /// pixel width to isolate that from a separate, pre-existing gap:
-        /// `ComputedStyle::width` collapses any percentage to the same
-        /// `None` as `auto` (`to_optional_length`'s own doc, in
-        /// `crates/florui-style/src/stylo.rs`) — a real `width: 50%` and no
-        /// `width` at all currently produce the identical (auto-fallback,
-        /// full-stretch) layout either way, container query or not. Not
-        /// this change's own scope to fix; verified only that container
-        /// queries don't regress or change that existing behavior below.
+        /// *styles*, reflects the matched declarations. An explicit pixel
+        /// width keeps percentage resolution out of it.
         #[test]
         fn a_gated_width_only_applies_once_the_container_query_matches() {
             let tree: Element = view! {

@@ -10,18 +10,20 @@
 //! `:global(<selector>)` unwraps to `<selector>`, copied through
 //! unmodified — the documented escape hatch out of scoping.
 //!
-//! First documented subset (declared explicitly, not silently assumed):
-//! only simple class selectors (`.name`) are rewritten. Combinators and
+//! Only simple class selectors (`.name`) are rewritten. Combinators and
 //! pseudo-classes compose for free since this only ever touches
 //! `Delim('.')` immediately followed by an `Ident`, with everything else
 //! copied through unchanged — including an attribute selector's value
 //! string (`[href=".pdf"]`), which real tokenization (not a naive text
-//! search) never misreads as a class selector. Contents of
-//! `:is()`/`:where()`/`:not()` are copied through unrewritten in this
-//! slice, a known, narrower-than-spec gap for a later slice — critically,
-//! that narrowness is *safe* (proven by a throwaway `cssparser` round-trip
-//! experiment against real Stylo before this was written): it does not
-//! corrupt the selector, it just leaves those nested class names global.
+//! search) never misreads as a class selector.
+//!
+//! Nothing inside a nested block or function is rewritten, because the scan
+//! does not enter one. A class name there keeps its unsuffixed form, while
+//! the elements of a scoped component carry only the suffixed one:
+//! `.a:not(.b)` still matches such elements that have `b`, and `.a:is(.b)`,
+//! `.a:where(.b)` and `.a:has(.b)` do not match them through `b`. The same
+//! holds for every rule inside an at-rule block such as `@media`: its class
+//! names get no suffix, and a `:global(...)` there is not unwrapped.
 //!
 //! Uses `cssparser` directly (the same tokenizer Stylo itself is built
 //! on), the same approach `height_media_adapter` uses for its own
@@ -29,8 +31,7 @@
 //! (the `:global(...)` wrapper) needs `Parser::parse_nested_block` to find
 //! the true matching close paren — a flat token loop that tries to strip
 //! a wrapper by hand desyncs the moment cssparser auto-skips an unentered
-//! nested block, exactly the bug the throwaway experiment caught before
-//! this landed.
+//! nested block.
 
 use std::borrow::Cow;
 

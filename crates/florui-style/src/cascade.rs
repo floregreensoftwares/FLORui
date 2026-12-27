@@ -7625,9 +7625,8 @@ mod tests {
     #[test]
     fn a_theme_change_updates_style_without_resetting_component_state() {
         // Mirrors set_rules_changes_style_without_resetting_component_state
-        // (in florui-platform's runtime.rs) at the florui-style layer: the
-        // literal "theme changes must invalidate dependent values correctly
-        // without remounting component state" requirement.
+        // (in florui-platform's runtime.rs) at the florui-style layer: a theme
+        // change must restyle what depends on it without remounting state.
         let css = "
             .card { background-color: #ffffff; }
             @media (prefers-color-scheme: dark) {

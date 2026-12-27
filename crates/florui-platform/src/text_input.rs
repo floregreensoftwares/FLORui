@@ -1,6 +1,6 @@
 //! Input editing state: caret, selection, and undo/redo for
 //! every editable `<input>` (see [`crate::focus::is_editable_input_type`]
-//! for which `type`s that means this slice).
+//! for which `type`s that means).
 //!
 //! `<input>` is a raw primitive tag, not a `#[component]` — there is no
 //! hook call-site of its own for it to own `use_signal`/`use_attachment`
@@ -41,10 +41,8 @@ type TextInputPaintData = (
     Option<(f32, f32, f32, f32)>,
 );
 
-/// Bounded so a very long editing session can't grow this without limit —
-/// not spec-mandated to an exact number, just "bounded," matching this
-/// codebase's own precedent for such constants (see `desktop.rs`'s
-/// `WINDOW_STATE_SAVE_DEBOUNCE`'s own doc).
+/// Bounded so a very long editing session can't grow this without limit;
+/// the exact number is a choice.
 const MAX_UNDO_ENTRIES: usize = 200;
 
 struct UndoEntry {

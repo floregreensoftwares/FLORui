@@ -1,8 +1,6 @@
 //! [`manual_future`]: a future a test resolves explicitly, instead of one
-//! driven by real I/O or timers: async tests are to
-//! "use controlled futures and a deterministic scheduler rather than real
-//! network timing," and this is that control point for [`crate::use_resource`]
-//! tests specifically.
+//! driven by real I/O or timers, so that async tests stay deterministic. It
+//! is the control point for [`crate::use_resource`] tests specifically.
 
 use std::cell::RefCell;
 use std::future::Future;

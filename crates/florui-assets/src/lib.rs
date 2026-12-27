@@ -1,8 +1,7 @@
 //! Shared, platform-independent infrastructure for resolving, decoding,
 //! and caching image assets (raster and vector), reused by anything that
 //! needs pixels from a source file or embedded byte slice —
-//! `florui-icon`'s window/app icons today, and content elements like
-//! `<img>` and themable icons in later work.
+//! `florui-icon`'s window/app icons, `<img>` elements and themable icons.
 //!
 //! ## Scope and non-goals
 //!
@@ -48,14 +47,13 @@
 //!   correct for this project's real icon assets. No other SVG
 //!   parser/rasterizer was evaluated because none of those reasons changed.
 //!
-//! ## What this delivery does *not* cover
+//! ## What this crate does *not* cover
 //!
 //! No `<img>` element, no CSS `object-fit`/`object-position` integration,
-//! no themable (`currentColor`) icon contract — those need this crate's
-//! resolve/decode/cache primitives plus real layout and paint wiring,
-//! which is separate, later work. This crate only has to be correct and
-//! complete on its own terms: given a source, produce the right pixels or
-//! a precise diagnostic, once, and let a cache avoid repeating that work.
+//! no themable (`currentColor`) icon contract — those are layout and paint
+//! work on top of this crate's resolve/decode/cache primitives. Its own job
+//! is this: given a source, produce the right pixels or a precise diagnostic,
+//! once, and let a cache avoid repeating that work.
 
 mod cache;
 pub mod download;

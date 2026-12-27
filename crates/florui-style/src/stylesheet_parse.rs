@@ -407,8 +407,7 @@ mod tests {
         assert!(parse_stylesheet(".a { color: #fff;").is_ok());
     }
 
-    /// The spec's literal acceptance test for explicit style scoping: two
-    /// components using the same local class name (`.box`) must not
+    /// Two components using the same local class name (`.box`) must not
     /// collide — proven end to end here through the real Stylo cascade,
     /// not just the text-rewrite unit tests in `scope_adapter`.
     #[test]

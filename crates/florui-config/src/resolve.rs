@@ -648,8 +648,7 @@ fn validate_window_size(
 
 /// `overlay` is the selected environment's `app.icons` table, if any --
 /// tried before `raw` field-by-field (an environment can override just
-/// `source` while inheriting `windows`/`macos`/`linux` from base), matching
-/// "overlay tables merge by field."
+/// `source` while inheriting `windows`/`macos`/`linux` from base).
 #[allow(clippy::too_many_arguments)]
 fn resolve_icons(
     raw: Option<&RawIcons>,
