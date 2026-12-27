@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [bloom]
+    branches: [bloom, grow/main]
   pull_request:
 
 jobs:
