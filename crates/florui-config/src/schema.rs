@@ -219,11 +219,9 @@ pub(crate) struct RawLocale {
 
 /// How the application is started again by the system: a second launch, a
 /// URL, or a file.
-// Typed schema only -- no OS registration, no single-instance IPC, no
-// activation events. `florui-platform` has no `florui-config` consumer at
-// all yet, so there is no runtime to wire this into; the shape is defined
-// ahead of the runtime that will eventually consume it, the same
-// schema-before-behavior treatment `[window]`/`[app.icons]` already got.
+// Typed schema only: this crate reads these values and neither registers
+// with the OS nor listens for activation events. `florui-platform` does not
+// depend on `florui-config`, so the application hands the values over.
 #[derive(Deserialize, JsonSchema, Debug)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct RawActivation {

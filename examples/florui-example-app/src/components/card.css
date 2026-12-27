@@ -1,7 +1,5 @@
-/* Only the properties florui-style actually understands: no shorthand
-   (padding, not "padding: 24px 24px 24px 24px"), no border-radius/border
-   (not implemented anywhere yet), named colors, or "background" shorthand
-   (background-color only). */
+/* A card with plain longhand declarations: padding, named colors and
+   background-color. */
 .card {
     width: 320px;
     height: 160px;

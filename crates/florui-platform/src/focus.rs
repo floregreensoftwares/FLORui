@@ -1,15 +1,13 @@
 //! Which nodes participate in keyboard focus traversal, and in what order.
 //!
-//! v1 is deliberately narrow: `<button>`, an editable `<input>`,
+//! Focusable: `<button>`, `<select>`, `<textarea>`, an editable `<input>`,
 //! `<input type="checkbox">`, `<input type="radio">`, `<input
-//! type="range">`, `<select>`, and `<a href>`, not disabled (`<a>` has
-//! no `disabled` attribute at all, so nothing to check there), document
-//! order, no `tabindex`. Radios sharing a `name` are one Tab stop (see
+//! type="range">` and `<a href>`, not disabled (`<a>` has no `disabled`
+//! attribute at all, so nothing to check there), in document order, with no
+//! `tabindex`. Radios sharing a `name` are one Tab stop (see
 //! [`tab_stops`]) and move among themselves with the arrow keys (see
 //! [`radio_sibling`]) — a range input's own arrow-key handling lives in
 //! `desktop.rs`, gated by type so it never fires alongside a radio's.
-//! Extending this further (`textarea`) later is one more clause here,
-//! not a redesign.
 
 use florui_style::{Arena, NodeId};
 

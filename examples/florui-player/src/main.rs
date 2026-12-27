@@ -2,10 +2,9 @@
 //! feature demo of the framework's interaction primitives. Real, audible
 //! playback (synthesized tones, not licensed audio -- see `audio.rs`),
 //! custom window chrome, live-swappable skins via real CSS custom
-//! properties, real `box-shadow`/`transform` depth (no `<img>` and no
-//! `border-radius` exist in florui yet, so the "cover art" is built from
-//! real CSS shapes instead of either), and a real `@keyframes` crossfade
-//! on track change.
+//! properties, real `box-shadow`/`transform` depth (the "cover art" is built
+//! from CSS shapes, with no `<img>` or `border-radius`), and a real
+//! `@keyframes` crossfade on track change.
 //!
 //! `cargo run -p florui-player`
 

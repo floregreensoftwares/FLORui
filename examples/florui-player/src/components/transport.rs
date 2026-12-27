@@ -2,10 +2,7 @@
 //! same control the checkbox/radio/switch work elsewhere in this project
 //! landed), a step-adjusted volume bar, and the playback-position bar.
 //!
-//! No real `<input type="range">` slider exists yet as of this file, so
-//! volume is stepped by two buttons rather than dragged -- swap in the
-//! real slider here once that work merges, matching this project's own
-//! "don't block on in-flight framework work" rule.
+//! Volume is stepped by two buttons rather than dragged.
 
 use florui::prelude::*;
 use florui_platform::{Switch, SwitchProps, SwitchValue};

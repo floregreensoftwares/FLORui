@@ -13,8 +13,8 @@
 //!
 //! Mounting itself needs no new primitive: a plain loop over the visible
 //! window calling [`florui_reactive::use_child_scope_keyed`] already gives
-//! correct mount/reorder/unmount semantics. "Item identity is a data key,
-//! never a recycled row index" is satisfied by that dispose-then-remount
+//! correct mount/reorder/unmount semantics. Identifying an item by its data
+//! key, never by a recycled row index, is satisfied by that dispose-then-remount
 //! alone — reusing a live `ComponentScope`'s own allocated hook slots
 //! across different keys (skipping mount-effect cost during fast
 //! scrolling) is a real, separate performance optimization, not attempted
@@ -183,8 +183,8 @@ impl VirtualListHandle {
     /// silent no-op, the same "caller decides the fallback" contract
     /// [`ScrollAnchor::resolve`] already has; [`ScrollHandle::scroll_to`]'s
     /// own clamping still protects against any stale offset regardless.
-    /// Top-edge only in this first pass — start/center/end alignment is a
-    /// small, additive follow-up on this same mechanism, not built here.
+    /// Always aligns the top edge; there is no center or bottom alignment.
+    /// [`Self::reveal_item`] scrolls only as far as needed to show the item.
     pub fn scroll_to_item(&self, key: impl Into<Key>) {
         let Some(layout) = self.layout.get() else {
             return;

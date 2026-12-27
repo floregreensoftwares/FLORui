@@ -168,11 +168,8 @@ pub fn render_fixture(
     let wrapper = arena.roots()[0];
     let node = arena.children(wrapper)[0];
     // A plain `display: inline` element with no content of its own (a
-    // bare `<span>`) has no individual `BoxLayout` yet — a documented
-    // bound (`florui_layout`'s module doc): only `InlineBlock`
-    // children get an exact box from a real inline formatting context,
-    // not a plain `Inline` one. Falling back to the wrapper's own box is
-    // honest about that gap rather than panicking a fixture that hits it.
+    // bare `<span>`) may have no `BoxLayout` of its own. Falling back to
+    // the wrapper's box keeps a fixture that hits this from panicking.
     let element_box_css_px =
         box_geometry_of(&arena, &styles, &layouts, node).unwrap_or_else(|| {
             box_geometry_of(&arena, &styles, &layouts, wrapper)

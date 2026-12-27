@@ -1,7 +1,6 @@
 //! The current track's title/artist plus an abstract "cover" tile built
-//! entirely from real CSS shapes (`transform`/`box-shadow`/`z-index`) --
-//! florui has no real `<img>` rendering yet, so this is an honest
-//! composition, not a placeholder standing in for a missing feature.
+//! entirely from real CSS shapes (`transform`/`box-shadow`/`z-index`) -- a
+//! composition of its own, not a placeholder for a picture.
 //!
 //! The tile's fade-in on a track change alternates between two
 //! identically-defined `@keyframes` names (`track-fade-even`/`-odd`,

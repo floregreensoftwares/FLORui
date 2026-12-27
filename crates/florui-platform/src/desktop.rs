@@ -1310,7 +1310,7 @@ struct WindowState {
 /// Long enough that a drag-resize (many `Resized`/`Moved` events per
 /// second) collapses into one save after the user stops; short enough
 /// that a crash/kill within a second or two of the last move doesn't lose
-/// much. Not spec-mandated to an exact number, only "bounded/debounced."
+/// much. The exact number is a choice; it only has to be bounded.
 const WINDOW_STATE_SAVE_DEBOUNCE: std::time::Duration = std::time::Duration::from_millis(500);
 
 /// How often the pointer is looked up while a drag hovers on X11.
@@ -2101,10 +2101,9 @@ impl WindowState {
 /// Owns every currently-open window and whichever [`WindowSpec`]s haven't
 /// been created yet. `windows` is the single source of truth for "is a
 /// window still open" — closing one removes its entry, and the process
-/// exits once the map is empty (the simplest correct "last window closes
-/// the app" default; a fully customizable close/focus/last-window
-/// contract across many windows is separate, larger work this does not
-/// attempt).
+/// exits once the map is empty, so the app ends with its last window. Each
+/// window can veto its own close (`WindowControls::set_close_guard`); nothing
+/// keeps the app running once the last one has closed.
 struct DesktopHost {
     /// The periodic report of `FLORUI_REPORT`, when asked for.
     report: Option<crate::activity_report::ActivityReporter>,
@@ -2189,7 +2188,7 @@ impl ApplicationHandler<UserEvent> for DesktopHost {
         // conflict with. A `spec` not yet reached when the function
         // returns early (a failure partway through the batch) is dropped
         // along with the rest of this now-local `Vec`'s `IntoIter`,
-        // matching "the whole batch fails together."
+        // matching a batch that fails as a whole.
         for spec in std::mem::take(&mut self.pending) {
             // Always requested — harmless for whichever presenter actually
             // ends up used (see `gpu::transparent_capable_attributes`'s own

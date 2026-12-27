@@ -1,6 +1,6 @@
-//! The spec's literal acceptance test: two components declaring the same
-//! local class name (`.box`) through separate `stylesheet_scoped!`
-//! declarations must resolve independently, not collide.
+//! Two components declaring the same local class name (`.box`) through
+//! separate `stylesheet_scoped!` declarations must resolve independently,
+//! not collide.
 
 mod card {
     use florui::prelude::*;

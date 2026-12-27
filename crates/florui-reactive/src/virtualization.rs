@@ -1,14 +1,11 @@
-//! Keyed measurement and scroll-anchor contracts for a future virtualized
-//! collection: "design identities and
-//! measurement hooks early; deliver after layout, scrolling, and focus
-//! are functional." This module is exactly that early design: real,
-//! tested types a virtualized list will build on, not a virtualized list
-//! itself. Mounting a bounded visible range with overscan, recycling
-//! render resources, and the actual scrolling/focus/accessibility policy
-//! all remain later work.
+//! Keyed measurement and scroll-anchor contracts for a virtualized
+//! collection: identities and measurement hooks, not a virtualized list
+//! itself. Mounting a bounded visible range with overscan, recycling render
+//! resources, and the scrolling, focus and accessibility policy are the
+//! business of whatever list is built on these types.
 //!
-//! [`Key`] is reused as-is for item identity: "item identity is a data key, never a recycled row index" is already
-//! exactly what [`use_child_scope_keyed`](crate::use_child_scope_keyed)
+//! [`Key`] is reused as-is for item identity: identity is a data key, never a
+//! recycled row index, which is exactly what [`use_child_scope_keyed`](crate::use_child_scope_keyed)
 //! enforces for keyed children; a virtualized list is only a stricter
 //! consumer of the same identity, not a reason for a second one.
 
@@ -39,8 +36,7 @@ impl Extent {
 
 /// Per-key extents for a virtualized collection: every key starts at a
 /// shared default estimate and is refined in place once something
-/// actually measures it — "refine measurements without repeatedly
-/// relaying out the entire dataset". A key never
+/// actually measures it, without relaying out the entire dataset. A key never
 /// measured keeps costing nothing beyond that one estimate lookup.
 #[derive(Debug, Clone)]
 pub struct KeyedExtents {
@@ -50,8 +46,7 @@ pub struct KeyedExtents {
 
 impl KeyedExtents {
     /// `default_estimate` is what an unmeasured key reports — typically a
-    /// representative row height picked up front ("estimated
-    /// extents for unmeasured items").
+    /// representative row height picked up front.
     pub fn new(default_estimate: f32) -> Self {
         Self {
             measured: HashMap::new(),
@@ -92,8 +87,7 @@ impl KeyedExtents {
 }
 
 /// Preserves a visual anchor across a height correction, insertion,
-/// removal, or font change: "preserve a
-/// keyed scroll anchor and intra-item offset during height corrections."
+/// removal, or font change, by holding a keyed item and the offset within it.
 /// A raw scroll pixel offset alone can't survive any of those, since
 /// every extent above the anchor may have just changed — resolving
 /// against the *current* keys and extents is what makes it durable.

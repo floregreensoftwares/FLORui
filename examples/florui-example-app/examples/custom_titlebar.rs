@@ -34,11 +34,11 @@ fn main() {
     .expect("event loop should not fail on a real desktop session");
 }
 
-/// A caption button wrapped in a real `Popover`-based tooltip -- no
-/// dedicated tooltip primitive exists yet, and `Popover` already does the
-/// positioning/portal work one needs. Shows/hides immediately on
-/// `mouseenter`/`mouseleave`; a real hover-delay needs a debounce timer
-/// `florui-reactive` doesn't have yet, so that stays a tracked gap.
+/// A caption button wrapped in a real `Popover`-based tooltip -- there is
+/// no dedicated tooltip primitive, and `Popover` already does the
+/// positioning/portal work one needs. Shows and hides immediately on
+/// `mouseenter`/`mouseleave`, with no hover delay: `florui-reactive` has no
+/// debounce timer.
 ///
 /// A plain function, not `#[component]` -- hooks key off call order, not
 /// the Rust call stack, so this works inlined the same way as long as

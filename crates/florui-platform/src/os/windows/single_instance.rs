@@ -28,7 +28,8 @@ use windows_sys::Win32::System::Threading::{CreateMutexW, ReleaseMutex};
 
 use crate::activation::{self, ActivationEvent};
 
-/// Caps one activation message on the wire -- "bound... payload sizes."
+/// Caps one activation message on the wire: the primary reads into a buffer of
+/// this size.
 const MAX_MESSAGE_BYTES: u32 = 64 * 1024;
 
 /// A second launch waits at most this long for the primary's own pipe
@@ -104,10 +105,8 @@ pub(crate) fn acquire(app_identifier: &str) -> io::Result<InstanceRole> {
     }
 }
 
-/// SDDL granting generic-all only to this object's creator (`OW` --
-/// `CREATOR_OWNER`, i.e. this process's own user) and to `SYSTEM`: the
-/// spec's "authenticated local IPC with restrictive access." No other ACE,
-/// no inheritance.
+/// SDDL granting generic-all only to this object's owner (`OW`, owner rights)
+/// and to `SYSTEM`. No other ACE, no inheritance.
 const RESTRICTIVE_PIPE_SDDL: &str = "D:(A;;GA;;;OW)(A;;GA;;;SY)";
 
 /// Caller frees the returned descriptor with `LocalFree` once

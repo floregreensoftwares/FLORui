@@ -1,10 +1,7 @@
-//! First performance baseline for layout: block/flex/grid, intrinsic text
+//! Performance baseline for layout: block/flex/grid, intrinsic text
 //! measurement, variable widths, and tree scaling, at representative
-//! "100, 1,000"-scale workloads — 10,000+ waits for when a real
-//! large-scale scenario (virtualization) exists to justify it. This is
-//! the harness and one recorded run, not a gate: no pass/fail budget is
-//! enforced here — defining budgets comes only after a baseline exists,
-//! and that's later work.
+//! "100, 1,000"-scale workloads; larger trees are not measured. This is a
+//! harness, not a gate: no pass/fail budget is enforced here.
 //!
 //! Each group builds its tree/styles once, outside the timed closure, so
 //! only [`compute_layout`] itself is measured — tree/cascade construction
@@ -53,9 +50,7 @@ fn flex_row(n: usize) -> Element {
     Element::node("div", vec![("class".into(), "row".into())], children)
 }
 
-/// A `side`x`side` grid — explicit track lists, not `repeat()`, since this
-/// engine doesn't read that back yet (see `florui-style`'s own documented
-/// bound on `grid-template-columns`).
+/// A `side`x`side` grid with explicit track lists.
 fn grid(side: usize) -> Element {
     let children = (0..side * side)
         .map(|_| Element::node("div", Vec::new(), Vec::new()))

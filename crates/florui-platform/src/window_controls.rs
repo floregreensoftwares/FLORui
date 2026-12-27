@@ -519,9 +519,8 @@ impl WindowControls {
         }
     }
 
-    /// Sets this already-open window's icon at runtime -- the "update"
-    /// half of florui-config's own "window creation/update APIs" for
-    /// per-window icon overrides (creation-time icon application lives in
+    /// Sets this already-open window's icon at runtime, for per-window icon
+    /// overrides (creation-time icon application lives in
     /// [`crate::desktop`], via the same [`to_winit_icon`]). No-op on
     /// macOS ("macOS doesn't have window icons", per `winit`'s own
     /// `Window::set_window_icon` doc) -- not gated here, since a silent

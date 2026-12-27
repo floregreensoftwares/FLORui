@@ -26,9 +26,8 @@ use crate::reference_fixture::ReferenceFixture;
 pub struct ChromiumOptions {
     /// Path to a Chromium-family binary (Chrome, Chromium, or Edge).
     ///
-    /// This slice takes a caller-supplied path rather than a vendored,
-    /// pinned binary: fetching and pinning an exact "Chrome for Testing"
-    /// revision is tracked as a follow-up, not implemented here.
+    /// The caller chooses the browser. `scripts/fetch-chromium.ps1` (`.sh` on
+    /// Linux) downloads the build pinned in this crate's `chromium-pin.json`.
     pub executable: PathBuf,
     /// A directory dedicated to this browser instance's profile. **Must be
     /// isolated** (e.g. `target/florui-conformance/chrome-profile-<pid>`) —

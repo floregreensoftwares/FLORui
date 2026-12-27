@@ -64,7 +64,7 @@ impl ByteSelection {
     }
 }
 
-/// Every real editing operation this slice supports — one `TextEditOp`
+/// Every real editing operation supported here — one `TextEditOp`
 /// maps to exactly one [`parley::editing::PlainEditorDriver`] call, so
 /// this stays a thin dispatch table, not a second place editing logic
 /// lives. `*Point`'s `x` is local to this editor's own top-left origin,
@@ -141,9 +141,9 @@ impl TextEditor {
     /// `PlainEditor::set_text` leaves the existing byte-offset selection
     /// exactly as it was, clamped only if it now falls outside the new
     /// text's bounds — never snapped to the new end. A caller that wants
-    /// "collapse to the end" (this slice's own resync policy; see
-    /// `crates/florui-platform/src/text_input.rs`) must follow this with
-    /// an explicit [`Font::apply_text_edit`] `MoveTextEnd`.
+    /// "collapse to the end" (what this framework's text inputs do when they
+    /// resync; see `crates/florui-platform/src/text_input.rs`) must follow this
+    /// with an explicit [`Font::apply_text_edit`] `MoveTextEnd`.
     pub fn set_text(&mut self, text: &str) {
         self.0.set_text(text);
     }

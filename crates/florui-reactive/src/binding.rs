@@ -7,17 +7,13 @@
 //! owner's value currently is, and how a requested change reaches the
 //! owner. It does not cover *visual* reconciliation of an editable
 //! control — see [`Self::get`]'s doc for exactly what "the owner rejected
-//! an update" guarantees and what it leaves to whatever control eventually
-//! reads a `Binding`, since that's a real, currently open question rather
-//! than something a `Binding` resolves on its own.
+//! an update" guarantees and what it leaves to the control that reads a
+//! `Binding`.
 //!
-//! Not addressed here (tracked gaps, not oversights): a real input
-//! control's own editing buffer (distinct from its committed value),
-//! commit timing, IME composition, and selection preservation through a
-//! rejected edit all need an actual text-input widget, which doesn't
-//! exist in this engine yet. This module is the primitive that widget
-//! will read and write through, proven here with plain values rather than
-//! a real control.
+//! Not handled here: a control's own editing buffer (distinct from its
+//! committed value), commit timing, IME composition, and keeping the
+//! selection through a rejected edit. Those belong to the control that reads
+//! and writes through this type; this module deals only in values.
 
 use std::fmt;
 use std::rc::Rc;
@@ -44,9 +40,8 @@ use std::rc::Rc;
 /// fresh `Binding` gets derived at all — and even where one is, a native
 /// widget that already echoed the rejected keystroke into its own visible
 /// text needs to actively resync its displayed content to match, or the
-/// rejection stays invisible. Neither half of that exists yet: there's no
-/// widget, and nothing here forces a re-render on rejection. A real
-/// control built on this type will need to solve both explicitly.
+/// rejection stays invisible. Nothing in this type does either: a control
+/// built on it has to solve both.
 pub struct Binding<T> {
     value: T,
     on_request: Rc<dyn Fn(T)>,

@@ -199,8 +199,8 @@ fn node_state_of(arena: &Arena, state: &InteractionState, id: NodeId) -> Element
     // Markup state, not runtime interaction state like hover/
     // focus above -- read straight from `arena` rather than
     // threaded through `InteractionState`. Tag-gated to match
-    // `florui_platform::focus::is_focusable`'s own v1 scope:
-    // `disabled` has no wired behavior outside these tags yet, and
+    // `florui_platform::focus::is_focusable`:
+    // `disabled` has no wired behavior outside these tags, and
     // leaving `state` untouched for every other tag means neither
     // :disabled nor :enabled ever matches there either -- the same
     // as real HTML, where both pseudo-classes only apply to form
@@ -4723,11 +4723,7 @@ fn to_grid_placement(line: &style::values::computed::GridLine) -> GridPlacement 
 /// positioning — <https://drafts.csswg.org/css-display/#blockify>) — a
 /// `<span>` with no parent (a bare tree root) or a direct flex-item child
 /// genuinely computes `outside: Block` even with `display: inline`
-/// authored, the same as a real browser. Caught directly while writing this
-/// slice's own tests: a `<span>` at tree root read back as `Block`, which
-/// briefly looked like a bug in this function before nesting it under a
-/// `<div>` (the realistic case) showed `Inline` as expected — Stylo was
-/// already correct.
+/// authored, the same as a real browser.
 /// Whether this element is hidden by `display: none` that an author wrote (in a
 /// stylesheet or a `style` attribute), and not by the default stylesheet, which
 /// hides what is in an inline `<svg>` from layout.
