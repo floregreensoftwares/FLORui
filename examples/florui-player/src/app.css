@@ -1,7 +1,6 @@
 /* Three skins -- real custom properties, resolved through the real
    cascade via var(), not an inline-style theme hack. Sharp corners
-   everywhere on purpose: border-radius isn't implemented anywhere in
-   florui yet, and a blocky, Winamp-classic look wants that anyway. */
+   everywhere on purpose, for a blocky, Winamp-classic look. */
 .skin-terminal {
     --bg: #05140a;
     --panel: #0c2213;

@@ -47,10 +47,12 @@
 //!
 //! # Not covered
 //!
-//! Explicit format-skip regions, CRLF-specific handling, and systematic
-//! coverage of harder grammar (raw strings, lifetimes, generics inside
-//! `{expr}` bodies interacting with the width-fitting heuristic, and so
-//! on) are not covered.
+//! Explicit format-skip regions, and systematic coverage of harder grammar
+//! (raw strings, lifetimes, generics inside `{expr}` bodies interacting with
+//! the width-fitting heuristic, and so on) are not covered.
+//!
+//! Line endings are handled: a file with CRLF is formatted as LF and written
+//! back with CRLF.
 
 use std::ops::Range;
 use std::path::Path;

@@ -675,10 +675,11 @@ fn textarea_intrinsic_size(
 /// same way [`TextContext`] pre-resolves font/text state — `measure_leaf`
 /// itself never looks anything back up in `styles`.
 ///
-/// This crate is given no decoded image size, so `intrinsic_size` is `None`
-/// during [`compute_layout`]; `florui-platform` fixes up the box of an `<img>`
-/// or `<icon>` afterwards, once it knows the size, with
-/// [`resolve_replaced_size`]. `None` is not a
+/// This crate is given no decoded image size, so `intrinsic_size` is `None` for
+/// an `<img>` or `<icon>` during [`compute_layout`]; `florui-platform` fixes up
+/// its box afterwards, once it knows the size, with
+/// [`resolve_replaced_size`]. An inline `<svg>` takes its size from its
+/// attributes, and has none here when it gives only a `viewBox`. `None` is not a
 /// placeholder or approximation: it is real CSS's own "no
 /// intrinsic size yet" case (an image that hasn't finished loading, or
 /// never will) with its own well-defined sizing behavior — see
@@ -1089,10 +1090,10 @@ fn inline_subtree_is_inline(arena: &Tree, styles: &StyleMap, node: NodeId) -> bo
 /// own block/flex algorithms do for every other node). Omitting this
 /// addition was a real bug: two buttons with different declared padding
 /// came out the exact same height, since only their identical text
-/// metrics were ever counted. `measure_inline_block_intrinsic_size` only
-/// runs for a child [`needs_inline_layout`] already required to be a
-/// leaf, so its own direct text (not `inline_items`) is exactly what it
-/// has to measure.
+/// metrics were ever counted. `measure_inline_block_intrinsic_size` is given a
+/// child with no element children, whose direct text (not `inline_items`) is all
+/// there is to measure, or an `<svg>`, which is sized as a replaced box and not
+/// from what is inside it.
 fn measure_inline_block_intrinsic_size(
     font: &mut florui_text::Font,
     arena: &Tree,
@@ -4592,9 +4593,8 @@ fn apply_sticky(arena: &Tree, styles: &StyleMap, layouts: &mut HashMap<NodeId, B
 /// The topmost node whose box contains `(x, y)` (both relative to the
 /// layout root, the same space [`absolute_position`] reports) — "topmost"
 /// meaning whichever one `florui_paint` would have painted last, since an
-/// overlap always resolves to the box on top. Real block layout has no
-/// overlapping siblings yet, so in practice this only matters for nested
-/// containment, but the rule generalizes to whatever layout produces.
+/// overlap always resolves to the box on top. Boxes overlap by nesting, and
+/// also where positioning, negative margins or transforms put one over another.
 ///
 /// A box only counts where its `border-radius` outline does (not the cut
 /// corners), and only where every `overflow`-clipping ancestor's own
