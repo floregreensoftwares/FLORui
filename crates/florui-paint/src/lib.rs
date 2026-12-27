@@ -1066,11 +1066,12 @@ thread_local! {
 /// any), so painting it can be skipped. Conservative: when in doubt it says no.
 ///
 /// What a node draws is its border box, its box shadows (which reach past the
-/// box by their offset, spread and blur) and its own text, which can overflow
-/// the box when the box is smaller than the text. The text's extent comes from
-/// the metrics memo, which the layout pass already filled for the same text
-/// and width. Images, control decorations and mixed inline content are never
-/// skipped; their extent is not known without more work than painting them.
+/// box by their offset, spread and blur), an outside list marker and its own
+/// text, which can overflow the box when the box is smaller than the text. The
+/// text's extent comes from the metrics memo, which the layout pass already
+/// filled for the same text and width. Images, control decorations and mixed
+/// inline content are never skipped; their extent is not known without more
+/// work than painting them.
 #[allow(clippy::too_many_arguments)]
 fn ink_is_outside_clip(
     arena: &Tree,
@@ -1115,6 +1116,10 @@ fn ink_is_outside_clip(
         y + layout.height + reach,
     );
     if !outside(ink) {
+        return false;
+    }
+    let marker = florui_layout::outside_marker_extent(styles, layouts, node, (x, y), scale_factor);
+    if marker.is_some_and(|marker| !outside(marker)) {
         return false;
     }
 
@@ -1938,6 +1943,15 @@ fn own_extent(
         min_y = min_y.min(content_y - ink_pad);
         max_x = max_x.max(content_x + shaped_width * scale_factor + ink_pad);
         max_y = max_y.max(content_y + shaped_height * scale_factor + ink_pad);
+    }
+
+    if let Some((x0, y0, x1, y1)) =
+        florui_layout::outside_marker_extent(styles, layouts, node, (abs_x, abs_y), scale_factor)
+    {
+        min_x = min_x.min(x0);
+        min_y = min_y.min(y0);
+        max_x = max_x.max(x1);
+        max_y = max_y.max(y1);
     }
 
     Some((min_x, min_y, max_x, max_y))

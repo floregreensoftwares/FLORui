@@ -838,10 +838,59 @@ fn mixed_parts_of(arena: &Tree, styles: &StyleMap, node: NodeId) -> Vec<Part> {
     parts
 }
 
-/// Marks a node id that is not an arena node but the anonymous block around a
-/// run of inline content: its container and its place among the container's
-/// runs are in the rest of the bits (see [`anonymous_id`]).
-const ANONYMOUS: NodeId = 1 << 62;
+/// Declares the bits that mark a node id as something other than an arena node, and
+/// `MARKS`, all of them together. [`layout_parent`] looks up in the arena every id
+/// that has none of those, so a bit declared elsewhere would index past its end.
+macro_rules! id_marks {
+    ($($(#[$doc:meta])* const $name:ident = $bit:literal;)+) => {
+        $($(#[$doc])* const $name: NodeId = 1 << $bit;)+
+        const MARKS: NodeId = $($name)|+;
+        const _: () = assert!(
+            MARKS.count_ones() as usize == [$($name),+].len(),
+            "two id marks share a bit"
+        );
+    };
+}
+
+id_marks! {
+    /// Marks a node id that is not an arena node but the anonymous block around a
+    /// run of inline content: its container and its place among the container's
+    /// runs are in the rest of the bits (see [`anonymous_id`]).
+    const ANONYMOUS = 62;
+    /// Marks the id of one piece of an inline element that wraps over lines.
+    const PIECE = 61;
+    /// Marks the stand-in that sits where a fixed box would have been in its
+    /// parent's flow, to read the static position from; never reported.
+    const STATIC_SPOT = 59;
+    /// Marks the id under which the baseline of an inline-block with content is
+    /// reported (as the `y` of its entry), so painting does not lay it out again.
+    const BASELINE = 60;
+    /// Marks the id under which the room of one line of an inline context that has
+    /// floats beside it is reported: the `x` and the `width` of its entry. Painting
+    /// lays the lines out again in these.
+    const SLOTS = 58;
+    /// Marks the id under which how far a table cell pushed its content down, to sit
+    /// where `vertical-align` says, is reported (as the `y` of its entry).
+    const SHIFT = 57;
+    /// Marks the id under which the part of a table that has its border and background
+    /// is reported (as `y` and `height`): the grid, without the captions around it.
+    const GRID = 56;
+    /// Marks the id under which what a list item's marker is placed by is reported: where
+    /// the baseline of its first line is as the `x` (`-1` when it has none), where its
+    /// content box starts as the `y`, and its number as the `margin.top`.
+    const MARKER = 54;
+    /// Marks the id under which the box an image marker has in the first line of its list
+    /// item is reported, like any box of a line.
+    const MARKER_IMAGE = 53;
+    /// Marks the id under which how far the outside marker of a list item reaches is
+    /// reported: before its content box as `width`, above its baseline as `height`, below
+    /// it as `x`, and the ascent its baseline has when the item has no line as `y`.
+    const MARKER_REACH = 52;
+    /// Marks the id under which the border a part of a table has where its borders
+    /// collapse is reported: its width on each side, as the `y` (top), `width` (right),
+    /// `height` (bottom) and `x` (left) of its entry.
+    const BORDER = 55;
+}
 
 /// Whether `node` is the id of an anonymous block (see [`anonymous_id`])
 /// rather than an arena node.
@@ -860,19 +909,12 @@ pub fn anonymous_container(node: NodeId) -> NodeId {
     (node & !ANONYMOUS) >> 16
 }
 
-/// Marks the id of one piece of an inline element that wraps over lines.
-const PIECE: NodeId = 1 << 61;
-
 /// The id under which the `piece`th line's box of the inline element `node`
 /// is reported, relative to the element's own box, when it wraps over
 /// several. [`hit_test`] hits the element only inside them.
 pub fn piece_id(node: NodeId, piece: usize) -> NodeId {
     PIECE | (node << 16) | piece.min(0xffff)
 }
-
-/// Marks the stand-in that sits where a fixed box would have been in its
-/// parent's flow, to read the static position from; never reported.
-const STATIC_SPOT: NodeId = 1 << 59;
 
 fn static_spot_id(node: NodeId) -> NodeId {
     STATIC_SPOT | node
@@ -906,34 +948,17 @@ fn viewport_fixed_nodes(arena: &Tree, styles: &StyleMap) -> Vec<NodeId> {
     arena.find_all(|arena, id| is_viewport_fixed(arena, styles, id))
 }
 
-/// Marks the id under which the baseline of an inline-block with content is
-/// reported (as the `y` of its entry), so painting does not lay it out again.
-const BASELINE: NodeId = 1 << 60;
-
 fn baseline_id(node: NodeId) -> NodeId {
     BASELINE | node
 }
-
-/// Marks the id under which the room of one line of an inline context that has
-/// floats beside it is reported: the `x` and the `width` of its entry. Painting
-/// lays the lines out again in these.
-const SLOTS: NodeId = 1 << 58;
 
 fn slot_id(node: NodeId, line: usize) -> NodeId {
     SLOTS | ((node & ((1 << 42) - 1)) << 14) | line.min(0x3fff)
 }
 
-/// Marks the id under which how far a table cell pushed its content down, to sit
-/// where `vertical-align` says, is reported (as the `y` of its entry).
-const SHIFT: NodeId = 1 << 57;
-
 fn shift_id(node: NodeId) -> NodeId {
     SHIFT | node
 }
-
-/// Marks the id under which the part of a table that has its border and background
-/// is reported (as `y` and `height`): the grid, without the captions around it.
-const GRID: NodeId = 1 << 56;
 
 fn grid_id(node: NodeId) -> NodeId {
     GRID | node
@@ -948,21 +973,96 @@ pub fn table_grid(layouts: &HashMap<NodeId, BoxLayout>, node: NodeId) -> Option<
         .map(|entry| (entry.y, entry.height))
 }
 
-/// Marks the id under which what a list item's marker is placed by is reported: where
-/// the baseline of its first line is as the `x` (`-1` when it has none), where its
-/// content box starts as the `y`, and its number as the `margin.top`.
-const MARKER: NodeId = 1 << 54;
-
 fn marker_id(node: NodeId) -> NodeId {
     MARKER | node
 }
 
-/// Marks the id under which the box an image marker has in the first line of its list
-/// item is reported, like any box of a line.
-const MARKER_IMAGE: NodeId = 1 << 53;
-
 fn marker_image_id(node: NodeId) -> NodeId {
     MARKER_IMAGE | node
+}
+
+fn marker_reach_id(node: NodeId) -> NodeId {
+    MARKER_REACH | node
+}
+
+/// The room the outside marker of the list item `node`, whose box starts at `(x, y)`,
+/// may paint in, as `(x0, y0, x1, y1)`: it is outside the box, so what repaints or
+/// skips a box by where it paints needs this too. Read from what layout found, so that
+/// asking on every frame loads no picture and shapes no text.
+///
+/// `(x, y)` and `layouts` are in painted pixels, `scale` of them to a pixel of layout,
+/// and so is the result.
+pub fn outside_marker_extent(
+    styles: &StyleMap,
+    layouts: &HashMap<NodeId, BoxLayout>,
+    node: NodeId,
+    (x, y): (f32, f32),
+    scale: f32,
+) -> Option<(f32, f32, f32, f32)> {
+    let reach = layouts.get(&marker_reach_id(node))?;
+    let style = styles.get(&node)?;
+    let layout = layouts.get(&node)?;
+    let anchor = marker_anchor(layouts, node, scale)?;
+    let baseline = y + anchor
+        .baseline
+        .unwrap_or((style.border.top.width + style.padding.top) * scale + reach.y);
+    // Glyphs can overhang their line, and a picture is put on whole pixels.
+    let pad = style.font_size * scale;
+    let (left, right) = if style.direction.is_rtl() {
+        let edge = x + layout.width - (style.border.right.width + style.padding.right) * scale;
+        (edge - pad, edge + reach.width + pad)
+    } else {
+        let edge = x + anchor.content_left;
+        (edge - reach.width - pad, edge + pad)
+    };
+    Some((
+        left,
+        baseline - reach.height - pad,
+        right,
+        baseline + reach.x + pad,
+    ))
+}
+
+/// How far the outside marker of a list item in `style` numbered `number` reaches, as
+/// the entry [`MARKER_REACH`] describes. A picture that cannot be read is drawn as
+/// the type says, so it is measured as that.
+fn marker_reach(font: &mut florui_text::Font, style: &ComputedStyle, number: i64) -> BoxLayout {
+    let ascent = marker_ascent(font, style);
+    let mut plain;
+    let mut marked = style;
+    let mut kind = list::marker_of(style, number);
+    if let Some(MarkerKind::Image(image)) = &kind {
+        let size = list::image_marker_size(image, ascent);
+        if !size.broken {
+            return reach_entry(size.width + IMAGE_GAP, size.height, 0.0, ascent);
+        }
+        plain = style.clone();
+        plain.list_style_image = None;
+        marked = &plain;
+        kind = list::marker_of(marked, number);
+    }
+    match kind {
+        Some(MarkerKind::Shape(_)) => {
+            let metrics = shape_metrics(ascent, marked.font_size);
+            let below = (metrics.y + metrics.size).max(0.0);
+            reach_entry(-metrics.x, -metrics.y, below, ascent)
+        }
+        Some(MarkerKind::Text(text)) => {
+            let width = marker_text_width(font, node_text_style(Some(marked)), &text);
+            reach_entry(width, ascent, marked.font_size, ascent)
+        }
+        Some(MarkerKind::Image(_)) | None => reach_entry(0.0, 0.0, 0.0, ascent),
+    }
+}
+
+fn reach_entry(before: f32, above: f32, below: f32, ascent: f32) -> BoxLayout {
+    BoxLayout {
+        x: below,
+        y: ascent,
+        width: before,
+        height: above,
+        margin: BoxMargin::ZERO,
+    }
 }
 
 /// What the marker of the list item `node` is placed by, in the pixels `layouts` is
@@ -988,11 +1088,6 @@ pub fn marker_anchor(
         number: (entry.margin.top / scale).round() as i64,
     })
 }
-
-/// Marks the id under which the border a part of a table has where its borders
-/// collapse is reported: its width on each side, as the `y` (top), `width` (right),
-/// `height` (bottom) and `x` (left) of its entry.
-const BORDER: NodeId = 1 << 55;
 
 fn border_id(node: NodeId) -> NodeId {
     BORDER | node
@@ -1589,7 +1684,9 @@ fn line_marker(
 /// from.
 pub fn marker_ascent(font: &mut florui_text::Font, style: &ComputedStyle) -> f32 {
     let normal = node_text_style(Some(style)).with_line_height(florui_text::LineHeight::Normal);
-    font.measure(normal, "x").baseline.round()
+    font.measure_memoized(&mut None, normal, "x", None)
+        .baseline
+        .round()
 }
 
 /// How much room the marker of a list item in `style` numbered `number` takes before its
@@ -1627,8 +1724,10 @@ pub fn marker_text_width(
 ) -> f32 {
     let kept = text.trim_end_matches(' ');
     let trailing = text.len() - kept.len();
-    let space = font.measure(style, "a a").width - font.measure(style, "aa").width;
-    font.measure(style, kept).width + space * trailing as f32
+    // Through the memo: layout asks this of every list item on every update.
+    let mut width = |text| font.measure_memoized(&mut None, style, text, None).width;
+    let space = width("a a") - width("aa");
+    width(kept) + space * trailing as f32
 }
 
 /// Puts the marker of the list item `node` first in its context, when it is in its lines: room
@@ -2570,6 +2669,9 @@ fn collect_layouts(
                 && style.list_style_image.is_none()
             {
                 continue;
+            }
+            if style.list_style_position != florui_style::ListStylePosition::Inside {
+                result.insert(marker_reach_id(node_id), marker_reach(font, style, number));
             }
             result.insert(
                 marker_id(node_id),
@@ -4381,7 +4483,7 @@ pub fn absolute_position(
 pub fn layout_parent(arena: &Tree, id: NodeId) -> Option<NodeId> {
     if is_anonymous(id) {
         Some(anonymous_container(id))
-    } else if id & (PIECE | BASELINE | SLOTS | SHIFT | GRID | BORDER | MARKER | MARKER_IMAGE) != 0 {
+    } else if id & MARKS != 0 {
         None
     } else {
         arena.parent(id)
@@ -4392,9 +4494,7 @@ pub fn layout_parent(arena: &Tree, id: NodeId) -> Option<NodeId> {
 /// node is placed in, which is what its scroll offset and its sticky bounds
 /// come from.
 pub fn layout_parent_in(arena: &Tree, styles: &StyleMap, id: NodeId) -> Option<NodeId> {
-    if id & (ANONYMOUS | PIECE | BASELINE | SLOTS | SHIFT | GRID | BORDER | MARKER | MARKER_IMAGE)
-        != 0
-    {
+    if id & MARKS != 0 {
         layout_parent(arena, id)
     } else {
         flow_parent(arena, styles, id)
@@ -6253,6 +6353,56 @@ mod tests {
         let leaf = arena.children(inner)[0];
 
         assert_eq!(absolute_position(&arena, &layouts, leaf), (15.0, 15.0));
+    }
+
+    /// Layout reports what an outside marker may paint under an id of its own, which
+    /// must be told apart from a node of the arena.
+    #[test]
+    fn apply_scroll_offsets_takes_a_list_with_outside_markers() {
+        let tree: Element = view! { <ul><li /></ul> };
+        let (arena, styles, layouts) = layout_with_styles(&tree, "");
+        let item = arena.children(arena.roots()[0])[0];
+        assert!(layouts.contains_key(&marker_reach_id(item)));
+
+        let shifted = apply_scroll_offsets(&arena, &layouts, &HashMap::new(), &styles);
+        assert_eq!(shifted.len(), layouts.len());
+    }
+
+    /// Layout runs on every update, a hover too, so measuring a marker again must
+    /// not shape its text again.
+    #[test]
+    fn a_marker_measured_again_is_not_shaped_again() {
+        use florui_profile::Counter;
+
+        let tree: Element = view! { <ol><li /></ol> };
+        let (arena, styles, _layouts) = layout_with_styles(&tree, "");
+        let mut font = florui_text::Font::load_embedded();
+        compute_layout(&mut font, &arena, &styles, Size::MAX_CONTENT).unwrap();
+
+        florui_profile::start(false);
+        compute_layout(&mut font, &arena, &styles, Size::MAX_CONTENT).unwrap();
+        florui_profile::finish_frame(Vec::new());
+        let frames = florui_profile::frames();
+        florui_profile::stop();
+
+        // The profiler records per thread, so other tests do not count here. No frame
+        // at all means that nothing asked the memo.
+        let count = |counter| frames.first().map_or(0, |frame| frame.counter(counter));
+        // The ascent, the two that give the width of a space and the number.
+        assert_eq!(
+            (count(Counter::TextMemoHits), count(Counter::TextMemoMisses)),
+            (4, 0)
+        );
+    }
+    #[test]
+    fn every_id_mark_is_declared_where_it_is_counted() {
+        assert_eq!(
+            include_str!("lib.rs")
+                .matches(concat!("NodeId = ", "1 <<"))
+                .count(),
+            1,
+            "declare an id mark inside `id_marks!`, in lib.rs"
+        );
     }
 
     #[test]

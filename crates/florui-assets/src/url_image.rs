@@ -152,8 +152,14 @@ pub fn remote_address(url: &str) -> String {
     normal
 }
 
-/// What was found when an image was last read, and the file's stamp then.
-type Kept = (Stamp, Option<Arc<Loaded>>);
+/// What was found when an image was last read.
+struct Kept {
+    /// The file's stamp then.
+    stamp: Stamp,
+    loaded: Option<Arc<Loaded>>,
+    /// How many later reads found the file different, see [`revision`].
+    revision: u64,
+}
 
 /// Every thread reads the same images, so what was read is kept for all of them, not once
 /// for each.
@@ -175,10 +181,10 @@ pub fn load(url: &str) -> Option<Arc<Loaded>> {
         let sources = SOURCES
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        if let Some((kept, loaded)) = sources.as_ref().and_then(|sources| sources.get(url))
-            && *kept == now
+        if let Some(kept) = sources.as_ref().and_then(|sources| sources.get(url))
+            && kept.stamp == now
         {
-            return loaded.clone();
+            return kept.loaded.clone();
         }
     }
     let loaded = match read(url) {
@@ -189,12 +195,43 @@ pub fn load(url: &str) -> Option<Arc<Loaded>> {
             None
         }
     };
+    let mut sources = SOURCES
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let sources = sources.get_or_insert_with(HashMap::new);
+    // The first read is revision 0, what `revision` also answers before it: the paint
+    // that asks for it draws what it found, so nothing is out of date.
+    let revision = sources
+        .get(url)
+        .map_or(0, |kept| kept.revision + u64::from(kept.stamp != now));
+    let kept = Kept {
+        stamp: now,
+        loaded: loaded.clone(),
+        revision,
+    };
+    sources.insert(url.to_string(), kept);
+    loaded
+}
+
+/// A number that changes when what [`load`] gives for `url` changes, for a host that
+/// keeps painted pixels: the address in a style stays the same while the picture behind it
+/// arrives or is replaced.
+///
+/// The disk is not read and no first download is started, so a file changed on disk counts
+/// only once something has loaded it again. A `data:` URL is its own picture, and is always 0.
+pub fn revision(url: &str) -> u64 {
+    if crate::remote_image::is_remote(url) {
+        return crate::remote_image::revision(&remote_address(url));
+    }
+    if url.starts_with("data:") {
+        return 0;
+    }
     SOURCES
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
-        .get_or_insert_with(HashMap::new)
-        .insert(url.to_string(), (now, loaded.clone()));
-    loaded
+        .as_ref()
+        .and_then(|sources| sources.get(url))
+        .map_or(0, |kept| kept.revision)
 }
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Format {
@@ -515,6 +552,40 @@ mod tests {
         assert_eq!(red.len(), blue.len());
         assert_ne!(identity(&red), identity(&blue));
         assert_eq!(identity(&red), identity(&red.clone()));
+    }
+
+    #[test]
+    fn a_revision_changes_only_when_what_is_drawn_does() {
+        let dir = tempfile::tempdir().expect("a directory");
+        let path = dir.path().join("late.png");
+        let url = path.to_str().expect("a path").to_owned();
+        assert_eq!(revision(&url), 0, "nothing asked for yet");
+        assert!(load(&url).is_none());
+        assert_eq!(revision(&url), 0, "missing draws nothing, as before");
+        std::fs::write(&path, png(2, 2, [255, 0, 0, 255])).expect("a file");
+        assert_eq!(revision(&url), 0, "the disk is not read");
+        assert!(load(&url).is_some());
+        let arrived = revision(&url);
+        assert_ne!(arrived, 0);
+        assert!(load(&url).is_some());
+        assert_eq!(revision(&url), arrived, "the same file");
+        std::fs::remove_file(&path).expect("removed");
+        assert!(load(&url).is_none());
+        assert_ne!(revision(&url), arrived, "gone");
+
+        let present = dir.path().join("present.png");
+        std::fs::write(&present, png(2, 2, [255, 0, 0, 255])).expect("a file");
+        let present = present.to_str().expect("a path").to_owned();
+        assert!(load(&present).is_some());
+        assert_eq!(
+            revision(&present),
+            0,
+            "read once: nothing drawn is out of date"
+        );
+
+        let data = base64_url(&png(1, 1, [0, 0, 0, 255]));
+        assert!(load(&data).is_some());
+        assert_eq!(revision(&data), 0);
     }
 
     fn svg_url(attributes: &str) -> String {

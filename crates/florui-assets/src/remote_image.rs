@@ -342,12 +342,30 @@ fn notify() {
 
 /// Text that stands for the state `url` is in, for keys of things made from it.
 pub(crate) fn identity(url: &str) -> String {
-    // Asking for the identity of a picture counts as using it: a picture whose kept drawing
+    match used_slot(url) {
+        Some((generation, _)) => identity_at(url, generation),
+        None => format!("{url}@remote-none"),
+    }
+}
+
+/// The generation of the picture of `url` that is here, 0 while there is none: waiting and
+/// failing look like never having asked, so it changes only when what is drawn does.
+pub(crate) fn revision(url: &str) -> u64 {
+    match used_slot(url) {
+        Some((generation, true)) => generation,
+        _ => 0,
+    }
+}
+
+/// The generation of the slot of `url` and whether its picture is there, counting this as
+/// a use of the picture.
+fn used_slot(url: &str) -> Option<(u64, bool)> {
+    // Asking about a picture counts as using it: a picture whose kept drawing
     // is found by its identity, without a load, must not look left alone (and be let go for
     // room) or go for ever without being asked for again. Cheaper than a call of its own,
     // in the one lock this takes.
     let rechecking = recheck_enabled();
-    let (generation, request) = with_store(|store| {
+    let (slot, request) = with_store(|store| {
         store.clock += 1;
         let clock = store.clock;
         let next = store.next_generation + 1;
@@ -358,15 +376,16 @@ pub(crate) fn identity(url: &str) -> String {
         if request.is_some() {
             store.next_generation = next;
         }
-        (store.slots.get(url).map(Slot::generation), request)
+        let slot = store
+            .slots
+            .get(url)
+            .map(|slot| (slot.generation(), matches!(slot, Slot::Ready { .. })));
+        (slot, request)
     });
     if let Some(request) = request {
         begin(url, request);
     }
-    match generation {
-        Some(generation) => identity_at(url, generation),
-        None => format!("{url}@remote-none"),
-    }
+    slot
 }
 
 /// What to do once the lock is let go: nothing may be started while it is held, because the
@@ -1132,7 +1151,9 @@ mod tests {
             assert!(crate::url_image::load(&url).is_none());
             assert!(asked.elapsed() < Duration::from_millis(250));
             let before = crate::url_image::identity(&url);
+            assert_eq!(crate::url_image::revision(&url), 0, "still on its way");
             let loaded = wait_for(|| crate::url_image::load(&url)).expect("the picture loads");
+            assert_ne!(crate::url_image::revision(&url), 0, "it is here");
             assert_eq!(loaded.intrinsic, (3.0, 2.0));
             assert!(matches!(loaded.source, crate::url_image::Source::Raster(_)));
             // What is made from the picture is made again once it is here.
